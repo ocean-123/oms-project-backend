@@ -1,12 +1,13 @@
 package com.example.storedata.service;
 
 import com.example.storedata.model.entity.Employee;
+import org.springframework.web.multipart.MultipartFile;
 
 
 import java.util.List;
 
 public interface EmployeeService {
-     Employee createEmployee(Employee employee);
+
 
      List<Employee> getAllEmployees();
 
@@ -16,7 +17,11 @@ public interface EmployeeService {
 
      List<Employee> searchEmployeesByName(String name);
 
-     Employee updateEmployee(Long id, Employee employee);
+     Employee updateEmployee(Long id, Employee employee, MultipartFile profileImage);
 
-    void deleteEmployee(Long id);
+     void deleteEmployee(Long id);
+
+     byte[] getEmployeeImage(Long id);
+
+     Employee createEmployee(Employee employee, MultipartFile profileImage);
 }

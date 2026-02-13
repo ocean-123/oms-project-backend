@@ -4,52 +4,58 @@ package com.example.storedata.controller;
 import com.example.storedata.model.entity.Employee;
 import com.example.storedata.service.EmployeeService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/employees")
-@CrossOrigin(origins = "*")
+@CrossOrigin("*")
 public class EmployeeController {
+
     @Autowired
     private EmployeeService employeeService;
 
-    @PostMapping
-    public ResponseEntity<Employee> createEmployee(@RequestBody Employee employee) {
-        return ResponseEntity.ok(employeeService.createEmployee(employee));
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<Employee> create(
+            @ModelAttribute Employee employee,
+            @RequestParam(required = false) MultipartFile profileImage) {
+
+        return ResponseEntity.ok(employeeService.createEmployee(employee, profileImage));
     }
 
     @GetMapping
-    public ResponseEntity<List<Employee>> getAllEmployees() {
-        return ResponseEntity.ok(employeeService.getAllEmployees());
+    public List<Employee> all() {
+        return employeeService.getAllEmployees();
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Employee> getEmployeeById(@PathVariable Long id) {
-        return ResponseEntity.ok(employeeService.getEmployeeById(id));
+    public Employee get(@PathVariable Long id) {
+        return employeeService.getEmployeeById(id);
     }
 
-    @GetMapping("/active")
-    public ResponseEntity<List<Employee>> getActiveEmployees() {
-        return ResponseEntity.ok(employeeService.getActiveEmployees());
+    @GetMapping("/{id}/image")
+    public ResponseEntity<byte[]> image(@PathVariable Long id) {
+        byte[] img = employeeService.getEmployeeImage(id);
+        return img != null
+                ? ResponseEntity.ok().contentType(MediaType.IMAGE_JPEG).body(img)
+                : ResponseEntity.notFound().build();
     }
 
-    @GetMapping("/search")
-    public ResponseEntity<List<Employee>> searchEmployees(@RequestParam String name) {
-        return ResponseEntity.ok(employeeService.searchEmployeesByName(name));
-    }
+    @PutMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public Employee update(
+            @PathVariable Long id,
+            @ModelAttribute Employee employee,
+            @RequestParam(required = false) MultipartFile profileImage) {
 
-    @PutMapping("/{id}")
-    public ResponseEntity<Employee> updateEmployee(@PathVariable Long id, @RequestBody Employee employee) {
-        return ResponseEntity.ok(employeeService.updateEmployee(id, employee));
+        return employeeService.updateEmployee(id, employee, profileImage);
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteEmployee(@PathVariable Long id) {
+    public void delete(@PathVariable Long id) {
         employeeService.deleteEmployee(id);
-        return ResponseEntity.noContent().build();
     }
 }
-
